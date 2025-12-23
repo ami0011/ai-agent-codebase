@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ChatHistory {
+  id        String    @id @default(uuid())
+  sessionId String
+  role      Role
+  content   String
+  agentType AgentType
+  metadata  Json?
+  timestamp DateTime  @default(now())
+  createdAt DateTime  @default(now())
+
+  @@index([sessionId])
+  @@index([timestamp])
+}
+
+model Transaction {
+  id                    String            @id @default(uuid())
+  date                  DateTime
+  time                  String
+  amount                Decimal           @db.Decimal(10, 2)
+  senderAccountLastFour String            @db.VarChar(4)
+  senderName            String
+  senderAccountFull     String
+  recipientName         String
+  recipientAccount      String
+  status                TransactionStatus
+  transactionId         String            @unique
+  description           String?
+  createdAt             DateTime          @default(now())
+
+  @@index([date])
+  @@index([senderAccountLastFour])
+  @@index([status])
+}
+
+enum AgentType {
+  conversation
+  payment
+  router
+}
+
+enum Role {
+  user
+  assistant
+  system
+}
+
+enum TransactionStatus {
+  SUCCESS
+  FAILED
+  PENDING
+  REVERSED
+}
+
